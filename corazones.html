@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para ti</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --top:#05060f; --mid:#12123a; --low:#5b1b60; --love:#ff4658; --text:#f3e9f5;
+  color-scheme:dark; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  height:100%;margin:0;overflow:hidden;color:var(--text);
+  background:linear-gradient(180deg,var(--top) 0%,#0b0c2a 40%,var(--mid) 68%,var(--low) 100%);
+  font-family:Jost,system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+#bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#intro{
+  position:fixed;inset:0;width:100%;border:0;background:none;color:inherit;font:inherit;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  transition:opacity .9s ease,transform .9s ease;
+}
+#intro.out{opacity:0;transform:scale(1.15);pointer-events:none}
+#intro .h{
+  font-size:46px;line-height:1;
+  animation:beat 1.6s ease-in-out infinite,tint 6s ease-in-out infinite alternate;
+}
+#intro .t{font-weight:500;font-size:15px;letter-spacing:.32em;margin:6px 0 0 .32em}
+#intro .s{font-size:10px;letter-spacing:.3em;margin-left:.3em;opacity:.6}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes tint{
+  from{color:#e8d84a;text-shadow:0 0 18px #ffb347,0 0 40px #ff3b5c}
+  to{color:#ff4658;text-shadow:0 0 18px #ff4658,0 0 44px #ff2a6d}
+}
+#stage{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity 1.2s ease .3s;pointer-events:none;
+}
+#stage.on{opacity:1}
+#msg{
+  position:absolute;left:50%;top:47%;width:78%;max-width:420px;text-align:center;
+  transform:translate(-50%,-50%) scale(.9);margin:0;
+  font-weight:500;font-size:clamp(30px,10vw,58px);line-height:1.1;letter-spacing:.02em;color:#fff;
+  text-shadow:0 0 6px rgba(20,5,30,.9),0 0 22px rgba(255,70,88,.9),0 0 46px rgba(255,42,109,.6);
+  opacity:0;transition:opacity 1.6s ease 2.4s,transform 1.6s ease 2.4s;
+}
+#stage.on #msg{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#heart{filter:drop-shadow(0 0 14px rgba(255,70,88,.35));animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+@media (prefers-reduced-motion:reduce){#intro .h,#heart{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<button id="intro" aria-label="Abrir sorpresa">
+  <span class="h" aria-hidden="true">♥</span>
+  <span class="t">PARA TI</span>
+  <span class="s">TOCA PARA ABRIR</span>
+</button>
+<div id="stage"><canvas id="heart" role="img" aria-label="Un corazón formado por «te amo» en muchos idiomas"></canvas><p id="msg">asko matte zattut pittin</p></div>
+
+<script>
+(function(){
+  // Frases en muchos idiomas (puedes cambiarlas o añadir más)
+  var PH=["te amo","I love you","je t’aime","ich liebe dich","ti amo","eu te amo","愛してる","사랑해","я тебя люблю","ik hou van je","jag älskar dig","kocham cię","seni seviyorum","σ’ αγαπώ","أحبك","mahal kita","aku cinta kamu","te iubesc","szeretlek","miluji tě","rakastan sinua","jeg elsker deg","te quiero","volim te","mən səni sevirəm","saranghae","ya tebya lyublyu","ana uhibbuk","ndiyakuthanda","kuv hlub koj"];
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Fondo: partículas flotando ---------- */
+  var bg=document.getElementById("bg"),bx=bg.getContext("2d"),dpr=Math.min(devicePixelRatio||1,2),parts=[],BW,BH;
+  function sizeBg(){BW=innerWidth;BH=innerHeight;bg.width=BW*dpr;bg.height=BH*dpr;bx.setTransform(dpr,0,0,dpr,0,0)}
+  function mk(burst){
+    return {x:Math.random()*BW,y:burst?BH*(.5+Math.random()*.5):Math.random()*BH,r:Math.random()*1.8+.4,
+      v:(burst?.5:.12)+Math.random()*.35,a:Math.random()*.5+.1,h:Math.random()<.35,ph:Math.random()*6.28}
+  }
+  function seed(){parts=[];for(var i=0;i<70;i++)parts.push(mk(false))}
+  function loop(t){
+    bx.clearRect(0,0,BW,BH);
+    parts.forEach(function(p,i){
+      p.y-=p.v;p.x+=Math.sin(t/1800+p.ph)*.25;
+      if(p.y<-10){if(p.burst){parts.splice(i,1);return}p.y=BH+10;p.x=Math.random()*BW}
+      bx.globalAlpha=p.a;
+      if(p.h){bx.fillStyle="#ff5f7e";bx.font=(p.r*7)+"px sans-serif";bx.fillText("♥",p.x,p.y)}
+      else{bx.fillStyle="#cfc4ff";bx.beginPath();bx.arc(p.x,p.y,p.r,0,6.283);bx.fill()}
+    });
+    bx.globalAlpha=1;requestAnimationFrame(loop);
+  }
+
+  /* ---------- Corazón hecho de texto ---------- */
+  var hc=document.getElementById("heart"),hx=hc.getContext("2d"),rows=[],path,HW,HH,t0=null,raf=0,opened=false;
+  function build(){
+    HW=Math.min(innerWidth*.95,540);HH=HW*.95;
+    hc.width=HW*dpr;hc.height=HH*dpr;hc.style.width=HW+"px";hc.style.height=HH+"px";
+    hx.setTransform(dpr,0,0,dpr,0,0);
+    var s=HW/35.5,cx=HW/2,cy=HH*.47;
+    path=new Path2D();
+    for(var i=0;i<=240;i++){
+      var a=i/240*Math.PI*2,
+          x=16*Math.pow(Math.sin(a),3),
+          y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));
+      i?path.lineTo(cx+x*s,cy+y*s):path.moveTo(cx+x*s,cy+y*s);
+    }
+    path.closePath();
+    var lh=Math.max(9,HW/40),fs=lh*.84,k=0;
+    hx.font="500 "+fs+"px Jost,system-ui,sans-serif";
+    rows=[];
+    for(var y=lh,n=0;y<HH;y+=lh,n++){
+      var line="";
+      while(hx.measureText(line).width<HW+80){line+=PH[(k++*7+n)%PH.length]+"   "}
+      rows.push({y:y,line:line,off:-((n*53)%90),n:n,fs:fs});
+    }
+  }
+  function draw(now){
+    var el=reduce?1e5:now-t0;
+    hx.clearRect(0,0,HW,HH);hx.save();hx.clip(path);
+    hx.font="500 "+rows[0].fs+"px Jost,system-ui,sans-serif";hx.textBaseline="alphabetic";
+    var done=true;
+    rows.forEach(function(r){
+      var a=Math.max(0,Math.min(1,(el-r.n*55)/500));
+      if(a<1)done=false;
+      var g=Math.round(70+(r.n%5)*14);
+      hx.fillStyle="rgba(255,"+g+","+(88+(r.n%3)*12)+","+(a*.92)+")";
+      hx.fillText(r.line,r.off,r.y);
+    });
+    hx.restore();
+    if(!done)raf=requestAnimationFrame(draw);
+  }
+  function show(){cancelAnimationFrame(raf);t0=performance.now();raf=requestAnimationFrame(draw)}
+
+  /* ---------- Interacción ---------- */
+  function open(){
+    if(opened)return;opened=true;
+    document.getElementById("intro").classList.add("out");
+    for(var i=0;i<36;i++){var p=mk(true);p.h=true;p.r=1.6+Math.random()*2;p.a=.3+Math.random()*.5;p.burst=true;parts.push(p)}
+    setTimeout(function(){document.getElementById("stage").classList.add("on");show()},reduce?0:500);
+  }
+  document.getElementById("intro").addEventListener("click",open);
+  addEventListener("resize",function(){sizeBg();if(opened){build();show()}});
+
+  sizeBg();seed();build();requestAnimationFrame(loop);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){build();if(opened)show()});
+})();
+</script>
+</body>
+</html>
